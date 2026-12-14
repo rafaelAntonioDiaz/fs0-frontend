@@ -1,0 +1,24 @@
+{
+  "name": "fs0-frontend",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.0",
+    "@types/three": "^0.187.0",
+    "rollup-plugin-visualizer": "^7.3.0",
+    "typescript": "~7.0.2",
+    "vite": "^8.4.0",
+    "vite-plugin-compression": "^0.5.1"
+  },
+  "dependencies": {
+    "apache-arrow": "^21.2.0",
+    "three": "^0.187.0",
+    "uplot": "^1.6.32"
+  }
+}
