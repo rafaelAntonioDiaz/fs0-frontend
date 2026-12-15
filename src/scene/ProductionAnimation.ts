@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import type { SceneData, PipelineEdge } from './types';
+import type { SceneData } from './types';
 
 export type AnimationMode = 'surface' | 'subsurface' | 'both';
 export type ColorMode = 'by-phase' | 'total';

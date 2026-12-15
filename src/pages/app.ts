@@ -7,12 +7,15 @@ export async function renderApp(root: HTMLElement): Promise<void> {
 
     root.innerHTML = `
     <main class="app-page">
-      <header class="app-header">
+            <header class="app-header">
         <div>
           <h1>FS-0 — Activos</h1>
           <p class="muted">Sesión: ${auth.email}</p>
         </div>
-        <button id="logout" class="btn-secondary">Cerrar sesión</button>
+        <div class="app-header-actions">
+          <a href="/about" class="btn-secondary">Acerca de</a>
+          <button id="logout" class="btn-secondary">Cerrar sesión</button>
+        </div>
       </header>
       <section id="assets-section">
         <p class="muted">Cargando activos…</p>

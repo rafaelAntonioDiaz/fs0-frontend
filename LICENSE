@@ -1,0 +1,46 @@
+FS-0 — Walking Skeleton (Frontend)
+Copyright (c) 2026 Geo Petro Litix AI SAS. All rights reserved.
+
+====================================================================
+PROPRIETARY / COMMERCIAL LICENSE
+====================================================================
+
+This software and its associated documentation (the "Software") are the
+proprietary property of Geo Petro Litix AI SAS ("Licensor") and are
+protected by copyright laws and international copyright treaties.
+
+Unauthorized reproduction, distribution, modification, public display,
+public performance, or transmission of the Software, or any portion of
+it, in any form or by any means, is strictly prohibited without the
+prior written consent of the Licensor.
+
+The Software is provided "AS IS", without warranty of any kind, express
+or implied, including but not limited to the warranties of
+merchantability, fitness for a particular purpose, and noninfringement.
+In no event shall the Licensor be liable for any claim, damages, or
+other liability, whether in an action of contract, tort, or otherwise,
+arising from, out of, or in connection with the Software or the use or
+other dealings in the Software.
+
+====================================================================
+AGPL-3.0 NOTICE
+====================================================================
+
+The Software includes, depends on, or is distributed alongside certain
+components licensed under the GNU Affero General Public License v3.0
+("AGPL-3.0"). Specifically:
+
+  - TDengine 3.4.3.9 OSS (taosdata) — AGPL-3.0
+  - TDengine Java JDBC Driver 3.4.0 — AGPL-3.0
+  - pgsty/silo (MinIO fork) — AGPL-3.0
+
+These components are used as unmodified dependencies. Per AGPL-3.0
+§13, users interacting with the Software over a network are entitled
+to receive the Corresponding Source of such AGPL-3.0 components. The
+Corresponding Source is available from the upstream projects listed
+in the NOTICE file and, for any modifications, from Geo Petro Litix
+AI SAS upon written request.
+
+Full AGPL-3.0 text: https://www.gnu.org/licenses/agpl-3.0.html
+
+See NOTICE for full third-party attributions.

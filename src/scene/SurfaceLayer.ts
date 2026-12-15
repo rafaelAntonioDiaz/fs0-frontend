@@ -42,7 +42,11 @@ export class SurfaceLayer extends THREE.Group {
     switch (n.kind) {
       case 'well': {
         const geo = new THREE.CylinderGeometry(3, 3, 3, 12);
-        const mat = new THREE.MeshStandardMaterial({ color: 0x22c55e, metalness: 0.4, roughness: 0.6 });
+        const mat = new THREE.MeshStandardMaterial({
+          color: 0xb8c0c8,   // plateado/gris claro, contraste con el grid oscuro
+          metalness: 0.7,
+          roughness: 0.4,
+        });
         return new THREE.Mesh(geo, mat);
       }
       case 'manifold': {

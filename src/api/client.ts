@@ -120,6 +120,7 @@ export const api = {
         );
     },
 
+
     async getAssets(_tenantId: string): Promise<AssetDto[]> {        // Endpoint aún no implementado en backend (S4). Devuelve demo para S3.3-3.4.
         // En S4 se reemplaza por request<AssetDto[]>('/api/assets?tenant_id=...')
         return [
@@ -140,4 +141,54 @@ export const api = {
         if (to) q.set('to', to);
         return request<FrameResponse>(`/api/visualization/frames?${q}`);
     },
+    async getFramesArrow(assetId: string, from?: string, to?: string): Promise<FrameResponse> {
+        return getFramesArrow(assetId, from, to);
+    },
 };
+
+export async function getFramesArrow(
+    assetId: string,
+    from?: string,
+    to?: string,
+): Promise<FrameResponse> {
+    const q = new URLSearchParams({ asset_id: assetId });
+    if (from) q.set('from', from);
+    if (to) q.set('to', to);
+
+    const auth = loadAuth();
+    if (!auth) throw new ApiError(401, { code: 'NO_TOKEN' });
+
+    const res = await fetch(`/api/visualization/frames?${q}`, {
+        headers: {
+            'Accept': 'application/vnd.apache.arrow.stream',
+            'Authorization': `Bearer ${auth.token}`,
+        },
+    });
+
+    if (!res.ok) throw new ApiError(res.status, null);
+
+    const geomB64 = res.headers.get('X-FS0-Geometry') ?? '';
+    const metaB64 = res.headers.get('X-FS0-Metadata') ?? '';
+    const geometry = JSON.parse(atob(geomB64)) as FrameGeometry;
+    const meta = JSON.parse(atob(metaB64)) as {
+        assetId: string;
+        from: string;
+        to: string;
+        layers: string[];
+        format: string;
+    };
+
+    const arrowBuf = await res.arrayBuffer();
+    const { decodeArrowSeries } = await import('./arrow');
+    const series = decodeArrowSeries(arrowBuf);
+
+    return {
+        assetId: meta.assetId,
+        from: meta.from,
+        to: meta.to,
+        format: meta.format,
+        layers: meta.layers,
+        geometry,
+        series,
+    };
+}

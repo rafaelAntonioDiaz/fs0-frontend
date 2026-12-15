@@ -12,7 +12,18 @@ export default defineConfig({
         screenshot: 'only-on-failure',
     },
     projects: [
-        { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
+        {
+            name: 'main',
+            use: { ...devices['Desktop Chrome'] },
+            testIgnore: [/banner\.spec\.ts/, /chaos-replay\.spec\.ts/],
+        },
+        {
+            name: 'chaos',
+            use: { ...devices['Desktop Chrome'] },
+            testMatch: [/banner\.spec\.ts/, /chaos-replay\.spec\.ts/],
+            fullyParallel: false,
+            workers: 1,          // ← clave: serializa los archivos de caos
+        },
     ],
     webServer: {
         command: 'pnpm dev',

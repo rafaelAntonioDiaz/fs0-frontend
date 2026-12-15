@@ -4,55 +4,78 @@ import { execSync } from 'node:child_process';
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-async function waitForTdengineHealthy(timeoutMs = 60_000): Promise<void> {
+async function waitForTdengineHealthy(timeoutMs = 90_000): Promise<void> {
     const start = Date.now();
+    let lastStatus = 'unknown';
     while (Date.now() - start < timeoutMs) {
         try {
-            const status = execSync(
-                'docker inspect -f "{{.State.Health.Status}}" fs0-tdengine',
+            lastStatus = execSync(
+                'docker inspect -f "{{.State.Status}}/{{.State.Health.Status}}" fs0-tdengine',
                 { stdio: 'pipe' },
-            )
-                .toString()
-                .trim();
-            if (status === 'healthy') return;
-        } catch {
-            // contenedor aún no existe / docker no responde
+            ).toString().trim();
+            if (lastStatus === 'running/healthy') return;
+        } catch (e) {
+            lastStatus = `error: ${(e as Error).message.slice(0, 80)}`;
         }
         await wait(2000);
     }
-    throw new Error(`TDengine not healthy after ${timeoutMs}ms`);
+    let logs = '';
+    try {
+        logs = execSync('docker logs --tail=20 fs0-tdengine 2>&1', { stdio: 'pipe' })
+            .toString().slice(-500);
+    } catch {}
+    throw new Error(
+        `TDengine not healthy after ${timeoutMs}ms. Last status: ${lastStatus}\nLogs:\n${logs}`,
+    );
 }
 
 test.describe('Banner stale con TDengine caído (CA-FS-G09)', () => {
     test.skip(process.env.SKIP_DOCKER_TESTS === '1', 'Docker tests skipped');
+    test.afterEach(async () => {
+        try {
+            execSync('docker start fs0-tdengine', { stdio: 'pipe' });
+        } catch {}
+        try {
+            await waitForTdengineHealthy(90_000);
+        } catch (e) {
+            console.error('afterEach: no se pudo restaurar TDengine:', e);
+        }
+    });
 
     test('banner aparece con TDengine caído y desaparece al recuperarse', async ({ page }) => {
-        test.setTimeout(300_000); // 5 min: cubre docker stop/start + circuit + reaperturas
+        test.setTimeout(300_000);
 
-        // 1. Estado inicial: TDengine corriendo → banner oculto
+        // ← La espera va DENTRO del test, no en top-level
+        await waitForTdengineHealthy(60_000);
+
         await login(page);
         await openScene(page);
         await expect(page.locator('.uplot')).toBeVisible({ timeout: 15_000 });
         await expect(page.locator('.stale-banner')).toBeHidden();
 
-        // 2. Bajar TDengine
-        execSync('docker stop fs0-tdengine', { stdio: 'pipe' });
+        execSync('docker stop -t 2 fs0-tdengine', { stdio: 'pipe' });
+        for (let i = 0; i < 20; i++) {
+            const status = execSync(
+                'docker inspect -f "{{.State.Status}}" fs0-tdengine',
+                { stdio: 'pipe' },
+            ).toString().trim();
+            if (status === 'exited') break;
+            await wait(500);
+        }
 
-        // 3. Esperar a que el circuit abra (3 polls × 5 s + margen) y el banner aparezca
         await expect(page.locator('.stale-banner')).toBeVisible({ timeout: 60_000 });
         await expect(page.locator('.stale-banner')).toContainText('Datos desactualizados');
-
-        // 4. El panel sigue mostrando el último frame (no se rompe)
         await expect(page.locator('.uplot')).toBeVisible();
 
-        // 5. Restaurar TDengine
         execSync('docker start fs0-tdengine', { stdio: 'pipe' });
-
-        // 6. Esperar a que el contenedor esté HEALTHY (no solo "started")
-        await waitForTdengineHealthy(90_000);
-
-        // 7. Esperar a que el circuit se cierre y el banner desaparezca
-        //    (30 s circuit abierto + 5 s poll + margen)
+        try {
+            await waitForTdengineHealthy(90_000);
+        } catch (e) {
+            // Fallback: recrear el contenedor desde el compose
+            execSync('docker rm -f fs0-tdengine || true', { stdio: 'pipe' });
+            execSync('cd ~/fs0/infra && docker compose -f docker-compose.infra.yml up -d tdengine', { stdio: 'pipe' });
+            await waitForTdengineHealthy(120_000);
+        }
         await expect(page.locator('.stale-banner')).toBeHidden({ timeout: 90_000 });
     });
 });

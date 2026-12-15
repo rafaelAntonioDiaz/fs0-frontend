@@ -43,7 +43,7 @@ export class WellboreLayer extends THREE.Group {
         const curve = new THREE.CatmullRomCurve3(points);
         const geo = new THREE.TubeGeometry(curve, 40, PIPE_RADIUS, 8, false);
         const mat = new THREE.MeshStandardMaterial({
-            color: 0x6b4423,
+            color: 0xb8c0c8,
             metalness: 0.3,
             roughness: 0.85,
         });
@@ -53,7 +53,7 @@ export class WellboreLayer extends THREE.Group {
         // Wellhead: bloque gris sobre el grid
         const headGeo = new THREE.BoxGeometry(4, 3, 4);
         const headMat = new THREE.MeshStandardMaterial({
-            color: 0x8b98a5, metalness: 0.6, roughness: 0.4,
+            color: 0x8b98a5, metalness: 0.7, roughness: 0.35,
         });
         const head = new THREE.Mesh(headGeo, headMat);
         head.position.set(x, 1.5, z);
@@ -62,7 +62,7 @@ export class WellboreLayer extends THREE.Group {
         // Brida inferior del wellhead (pequeña base)
         const flangeGeo = new THREE.CylinderGeometry(2.5, 2.5, 0.6, 12);
         const flangeMat = new THREE.MeshStandardMaterial({
-            color: 0x64748b, metalness: 0.5, roughness: 0.5,
+            color: 0x64748b, metalness: 0.6, roughness: 0.4,
         });
         const flange = new THREE.Mesh(flangeGeo, flangeMat);
         flange.position.set(x, 0.3, z);
