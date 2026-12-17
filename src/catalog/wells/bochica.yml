@@ -1,0 +1,20 @@
+id: bochica
+name: "Bochica"
+god: "Bochica"
+god_meaning: "Dios solar muisca, legislador que abrió el paso del agua con su bastón."
+asset_id: "00000000-0000-0000-0000-000000000002"
+position_rel: { x: 40, y: -70, z: 0 }
+equipment_type: gas_lift
+lift_type: gas_lift
+
+physical:
+  depth_m: 2300
+  kb_elevation_m: 25.0
+  initial_oil_bopd: 1800
+  decline_annual: 0.12
+  initial_wc: 0.30
+  gor_scf_bbl: 650
+  reservoir_pressure_psi: 3800
+  nominal_amps: 0
+
+anomaly: null

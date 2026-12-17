@@ -1,0 +1,113 @@
+id: esp
+category: equipment_type
+name: "Bomba electrosumergible (ESP)"
+name_en: "Electrical Submersible Pump"
+model_key: esp
+lift_type: ESP
+
+physical:
+  typical_depth_m: [1800, 3500]
+  typical_rate_bopd: [800, 4000]
+  typical_power_hp: [100, 600]
+  typical_efficiency: 0.45
+  nominal_voltage_v: 1500
+  cable: "flat_three_phase"
+
+kpis:
+  - { id: oil_bopd,       unit: bbl/d, label: "Aceite" }
+  - { id: wc_pct,         unit: "%",    label: "Water cut" }
+  - { id: intake_psi,     unit: psi,    label: "Presión de admisión" }
+  - { id: motor_temp_c,   unit: "°C",   label: "Temp. motor" }
+  - { id: vibration_in_s, unit: in/s,   label: "Vibración" }
+  - { id: current_amps,   unit: A,      label: "Corriente" }
+
+ai_rules:
+  - { when: "motor_temp_c > 95", state: failed,
+      text: "Motor sobre temperatura: ESP apagada por protección." }
+  - { when: "vibration_in_s > 0.16 && motor_temp_c > 75", state: warning,
+      text: "Vibración {vibration_in_s} in/s y temperatura {motor_temp_c}°C: falla de cojinete predicha en ≈ {years_to_failure} años. Aplica la optimización para frenar el desgaste." }
+  - { when: "current_amps > 1.3 * nominal_amps", state: warning,
+      text: "Corriente {current_amps} A sobre nominal: posible desgaste de impulsores." }
+  - { when: "intake_psi < 200", state: warning,
+      text: "Presión de admisión {intake_psi} psi: riesgo de cavitación. Reducir frecuencia del VSD." }
+  - { when: "default", state: ok,
+      text: "ESP operando dentro de su envolvente aprendida." }
+
+parts:
+  - id: casing_head
+    name: "Cabezal de revestimiento y tubería"
+    description: "Espacios que cuelgan la tubería y el revestimiento y sellan el anular."
+    material: steel
+    explode_dir: [0, 0, 0]
+
+  - id: master_valve
+    name: "Válvula maestra"
+    description: "Barrera principal del pozo: cierra el pozo por completo."
+    material: steel
+    explode_dir: [0, 7, 0]
+
+  - id: production_tree
+    name: "Árbol de producción y penetrador de cable"
+    description: "Tee de flujo más el pasacables sellado a presión para el cable de potencia."
+    material: steel2
+    explode_dir: [0, 14, 0]
+
+  - id: wing_valve
+    name: "Válvula de ala"
+    description: "Envía la producción a la línea de flujo; el volante la abre o cierra."
+    material: steel
+    explode_dir: [16, 18, 0]
+
+  - id: tree_cap
+    name: "Tapa del árbol y manómetro"
+    description: "Tapa superior con el manómetro y transmisor de presión de cabeza."
+    material: steel
+    explode_dir: [0, 22, 0]
+
+  - id: vsd
+    name: "Variador de frecuencia (VSD)"
+    description: "Ajusta la frecuencia del motor, y con ella la velocidad y el caudal de la bomba."
+    material: steel
+    explode_dir: [-16, 6, 12]
+
+  - id: flat_power_cable
+    name: "Cable plano de potencia"
+    description: "Cable trifásico plano que lleva la energía desde el VSD en superficie hasta el motor en el fondo, sujeto a la tubería con bandas cada ~3 m."
+    material: cable_black
+    explode_dir: [-36, 84, 0]
+    downhole: true
+
+  - id: multistage_pump
+    name: "Bomba multietapa"
+    description: "Hasta 300 impulsores y difusores, cada uno añadiendo presión al fluido."
+    material: metal_gray
+    explode_dir: [18, 22, 0]
+    downhole: true
+
+  - id: intake_gas_separator
+    name: "Intake y separador de gas"
+    description: "Entrada del fluido; un separador rotativo extrae el gas libre antes de que entre a la bomba."
+    material: metal_gray_light
+    explode_dir: [18, 10, 0]
+    downhole: true
+
+  - id: seal_section
+    name: "Sección de sello (protector)"
+    description: "Aísla el aceite del motor del fluido del pozo y soporta el empuje axial de la bomba."
+    material: metal_gray_dark
+    explode_dir: [18, 0, 0]
+    downhole: true
+
+  - id: submersible_motor
+    name: "Motor sumergible"
+    description: "Motor de inducción lleno de aceite, típicamente 100–600 hp, enfriado por el flujo del pozo."
+    material: metal_gray_dark
+    explode_dir: [18, -12, 0]
+    downhole: true
+
+  - id: downhole_sensor
+    name: "Sensor de fondo"
+    description: "Lee presión de admisión, temperatura del motor y vibración en tiempo real."
+    material: accent_teal
+    explode_dir: [18, -24, 0]
+    downhole: true

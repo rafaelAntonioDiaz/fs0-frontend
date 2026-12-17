@@ -1,0 +1,26 @@
+id: water_tank
+category: facility_type
+name: "Tanque de agua producida"
+name_en: "Produced Water Tank"
+model_key: water_tank
+
+physical:
+  capacity_bbl: 8000
+  service: "water_for_reinjection"
+
+parts:
+  - id: water_body
+    name: "Agua separada"
+    description: "Agua esperando reinyección."
+    material: water
+    explode_dir: [0, 0, 0]
+  - id: shell
+    name: "Envoltura"
+    description: "Envoltura de acero recubierto."
+    material: tank_water
+    explode_dir: [0, 26, 0]
+  - id: roof
+    name: "Techo cónico"
+    description: "Techo cónico."
+    material: tank_water
+    explode_dir: [0, 42, 0]

@@ -1,0 +1,47 @@
+id: control_room
+category: facility_type
+name: "Sala de control y edge AI"
+name_en: "Control Room and Edge Data Centre"
+model_key: control_room
+
+physical:
+  scada: true
+  edge_ai: true
+  comms: ["4g", "satellite"]
+
+parts:
+  - id: building
+    name: "Edificio"
+    description: "Edificio de operación clasificado; el techo se levanta para mostrar el interior."
+    material: concrete_building
+    explode_dir: [0, 0, 0]
+  - id: server_racks
+    name: "Racks de servidores · edge AI"
+    description: "Computadores en sitio que corren los modelos de IA junto a los datos, para que las alarmas no esperen a la nube."
+    material: dark
+    explode_dir: [0, 28, 0]
+  - id: operator_consoles
+    name: "Consolas de operación"
+    description: "Pantallas SCADA donde se vigila y gobierna el campo."
+    material: steel2
+    explode_dir: [0, 18, 12]
+  - id: roof
+    name: "Techo"
+    description: "Cubierta metálica."
+    material: steel2
+    explode_dir: [0, 46, 0]
+  - id: solar_array
+    name: "Arreglo solar"
+    description: "Mantiene SCADA y comunicaciones durante un corte de red."
+    material: solar
+    explode_dir: [0, 64, 0]
+  - id: comms_tower
+    name: "Torre de comunicaciones"
+    description: "Enlace 4G y microondas desde cada pozo hasta este edificio."
+    material: red
+    explode_dir: [26, 0, 0]
+  - id: satellite_dish
+    name: "Antena satelital"
+    description: "Backhaul a la nube de la compañía y al centro de operaciones remotas."
+    material: steel
+    explode_dir: [30, 14, 0]

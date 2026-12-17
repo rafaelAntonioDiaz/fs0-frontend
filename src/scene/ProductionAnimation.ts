@@ -1,13 +1,13 @@
 import * as THREE from 'three';
 import type { SceneData } from './types';
-
+import { wellboreCurve, RESERVOIR_DEPTH_3D } from './wellboreCurves';
 export type AnimationMode = 'surface' | 'subsurface' | 'both';
 export type ColorMode = 'by-phase' | 'total';
 
+
 const PARTICLES_PER_PIPE = 20;
-const SCALE = 0.1;
+const SCALE = 1;
 const PIPE_Y = 1.5;
-const SUBSURFACE_DEPTH_VISUAL = 80;
 
 const PHASE_COLORS = {
     oil:   new THREE.Color(0x22c55e),
@@ -24,6 +24,8 @@ interface PipeParticles {
     tOffsets: Float32Array;
     brightness: number;
     subsurface: boolean;
+    curve?: THREE.CatmullRomCurve3;
+    isInjector?: boolean;
 }
 
 export class ProductionAnimation extends THREE.Group {
@@ -66,7 +68,7 @@ export class ProductionAnimation extends THREE.Group {
             });
         }
 
-        // 2. Pipes de subsuelo (wellbore: fondo → wellhead) por cada pozo
+        // 2. Pipes de subsuelo (wellbore: fondo → wellhead) — siguen la curva real
         const manifold = data.nodes.find((n) => n.kind === 'manifold');
         const drainX = manifold ? manifold.x : 300;
         const drainY = manifold ? manifold.y : 0;
@@ -74,19 +76,16 @@ export class ProductionAnimation extends THREE.Group {
         for (const n of data.nodes) {
             if (n.kind !== 'well') continue;
 
-            const x = n.x * SCALE;
-            const z = n.y * SCALE;
-            const dx = (drainX - n.x) * SCALE * 0.3;
-            const dz = (drainY - n.y) * SCALE * 0.3;
-
-            const start = new THREE.Vector3(
-                x + dx, -SUBSURFACE_DEPTH_VISUAL, z + dz,
-            );
-            const end = new THREE.Vector3(x, 0, z);
+            const curve = wellboreCurve(n.x, n.y, RESERVOIR_DEPTH_3D, drainX, drainY);
+            const bottom = curve.getPoint(1);
+            const top    = curve.getPoint(0);
 
             this.pipes.push({
                 edge: { id: `${n.id}-bore`, fromId: n.id, toId: n.id, phase: 'oil' },
-                start, end,
+                start: bottom,
+                end: top,
+                curve,
+                isInjector: n.liftType === 'water_injector',
                 tOffsets: this.initialOffsets(),
                 brightness: this.computeBrightness(n.id, rates, maxRate),
                 subsurface: true,
@@ -139,9 +138,21 @@ export class ProductionAnimation extends THREE.Group {
                 pipe.tOffsets[i] += step;
                 if (pipe.tOffsets[i] >= 1) pipe.tOffsets[i] -= 1;
                 const t = pipe.tOffsets[i];
-                this.positions[idx * 3 + 0] = pipe.start.x + (pipe.end.x - pipe.start.x) * t;
-                this.positions[idx * 3 + 1] = pipe.start.y + (pipe.end.y - pipe.start.y) * t;
-                this.positions[idx * 3 + 2] = pipe.start.z + (pipe.end.z - pipe.start.z) * t;
+
+                if (pipe.curve) {
+                    // Inyector: flujo superficie → fondo (t=0 → t=1)
+                    // Productor: flujo fondo → superficie (t=1 → t=0)
+                    const curveT = pipe.isInjector ? t : (1 - t);
+                    const p = pipe.curve.getPoint(curveT);
+                    this.positions[idx * 3 + 0] = p.x;
+                    this.positions[idx * 3 + 1] = p.y;
+                    this.positions[idx * 3 + 2] = p.z;
+                } else {
+                    // Fallback lineal (no debería usarse)
+                    this.positions[idx * 3 + 0] = pipe.start.x + (pipe.end.x - pipe.start.x) * t;
+                    this.positions[idx * 3 + 1] = pipe.start.y + (pipe.end.y - pipe.start.y) * t;
+                    this.positions[idx * 3 + 2] = pipe.start.z + (pipe.end.z - pipe.start.z) * t;
+                }
                 idx++;
             }
         }

@@ -1,0 +1,37 @@
+id: compressor
+category: facility_type
+name: "Compresor de gas"
+name_en: "Gas Compressor"
+model_key: compressor
+
+physical:
+  suction_psi: 150
+  discharge_psi: 1000
+  driver: "natural_gas_engine"
+
+parts:
+  - id: skid
+    name: "Skid"
+    description: "Base frame con montantes antivibratorios."
+    material: steel2
+    explode_dir: [0, 0, 0]
+  - id: gas_engine
+    name: "Motor de gas"
+    description: "Motor de gas natural que acciona el compresor."
+    material: dark
+    explode_dir: [-6, 0, 12]
+  - id: compressor_cylinders
+    name: "Cilindros del compresor"
+    description: "Cilindros recíprocantes que elevan el gas de 150 a 1.000 psi."
+    material: steel
+    explode_dir: [8, 4, 12]
+  - id: enclosure
+    name: "Envolvente acústica"
+    description: "Envolvente acústica; se levanta para mantenimiento."
+    material: green_enclosure
+    explode_dir: [0, 30, 0]
+  - id: exhaust_stack
+    name: "Chimenea de escape"
+    description: "Escape del motor con silenciador."
+    material: dark
+    explode_dir: [0, 44, 0]

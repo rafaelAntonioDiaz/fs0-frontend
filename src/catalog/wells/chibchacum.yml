@@ -1,0 +1,30 @@
+id: chibchacum
+name: "Chibchacum"
+god: "Chibchacum"
+god_meaning: "Dios telúrico muisca del agua y los temblores; castigó con inundaciones."
+asset_id: "00000000-0000-0000-0000-000000000002"
+position_rel: { x: 150, y: -105, z: 0 }
+equipment_type: esp
+lift_type: ESP
+
+physical:
+  depth_m: 2800
+  kb_elevation_m: 25.0
+  initial_oil_bopd: 1400
+  decline_annual: 0.12
+  initial_wc: 0.30
+  gor_scf_bbl: 600
+  reservoir_pressure_psi: 3500
+  nominal_amps: 38
+
+anomaly:
+  type: bearing_wear
+  onset_year: 3
+  failure_year_without_optimization: 9
+  ai_detection_year: 5
+  vibration_in_s: { initial: 0.08, peak: 0.50 }
+  motor_temp_c:   { initial: 65,   peak: 92 }
+  optimization:
+    action: "reducir frecuencia del VSD + agendar cambio de cojinete"
+    effect: "vibración reducida 60%; falla evitada"
+    oil_uplift_pct: -3

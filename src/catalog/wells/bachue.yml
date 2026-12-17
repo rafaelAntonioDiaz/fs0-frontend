@@ -1,0 +1,21 @@
+id: bachue
+name: "Bachué"
+god: "Bachué"
+god_meaning: "Madre del género humano, diosa de la fertilidad y la naturaleza."
+asset_id: "00000000-0000-0000-0000-000000000002"
+position_rel: { x: -10, y: 20, z: 0 }
+equipment_type: beam_pump
+lift_type: beam_pump
+
+physical:
+  depth_m: 2100
+  kb_elevation_m: 25.0
+  initial_oil_bopd: 800
+  decline_annual: 0.12
+  initial_wc: 0.30
+  gor_scf_bbl: 550
+  reservoir_pressure_psi: 3700
+  strokes_per_min: 8
+  nominal_amps: 0
+
+anomaly: null

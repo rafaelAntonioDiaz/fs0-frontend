@@ -1,0 +1,36 @@
+id: flare
+category: facility_type
+name: "Tea (flare)"
+name_en: "Flare Stack"
+model_key: flare
+
+physical:
+  height_m: 110
+  service: "relief_and_low_pressure_gas"
+
+parts:
+  - id: stack
+    name: "Chimenea (stack)"
+    description: "Estructura que conduce el gas de alivio hasta el punto de quema."
+    material: steel
+    explode_dir: [0, 0, 0]
+  - id: flare_tip
+    name: "Punta de tea"
+    description: "Quemador que mezcla gas y aire para una combustión limpia."
+    material: dark
+    explode_dir: [0, 26, 0]
+  - id: pilot_and_igniter
+    name: "Piloto e ignición"
+    description: "Llama piloto permanente que enciende el gas al instante."
+    material: red
+    explode_dir: [10, 20, 0]
+  - id: guy_wires
+    name: "Cables de anclaje"
+    description: "Cables de acero que sostienen la chimenea contra el viento."
+    material: dark
+    explode_dir: [0, 0, 0]
+  - id: knockout_drum
+    name: "Vaso knockout (KOD)"
+    description: "Recoge líquidos arrastrados antes de que lleguen a la punta."
+    material: tank
+    explode_dir: [20, 0, 0]

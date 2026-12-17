@@ -1,0 +1,32 @@
+id: manifold
+category: facility_type
+name: "Manifold"
+name_en: "Production Manifold"
+model_key: manifold
+
+physical:
+  inlets: 5
+  pressure_rating_psi: 285
+  outlets: 2  # group header + test header
+
+parts:
+  - id: skid
+    name: "Skid estructural"
+    description: "Base de acero que soporta el colector y las válvulas."
+    material: steel2
+    explode_dir: [0, 0, 0]
+  - id: header
+    name: "Colector (header)"
+    description: "Tubería común que recibe el flujo de todos los pozos."
+    material: pipe
+    explode_dir: [0, 10, 0]
+  - id: diverter_valves
+    name: "Válvulas divertidoras"
+    description: "Permiten enviar cualquier pozo al separador de prueba para medirlo aislado."
+    material: red
+    explode_dir: [0, 22, 0]
+  - id: pressure_transmitters
+    name: "Transmisores de presión"
+    description: "Un sensor por entrada, enviando datos al SCADA."
+    material: dark
+    explode_dir: [0, 30, 6]

@@ -1,0 +1,17 @@
+id: chia
+name: "Chía"
+god: "Chía"
+god_meaning: "Diosa muisca de la luna, venerada en el municipio de Chía."
+asset_id: "00000000-0000-0000-0000-000000000002"
+position_rel: { x: 170, y: 60, z: 0 }
+equipment_type: water_injector
+lift_type: water_injector
+
+physical:
+  depth_m: 2500
+  kb_elevation_m: 25.0
+  initial_injection_bwpd: 5000
+  injection_pressure_psi: 3000
+  nominal_amps: 0
+
+anomaly: null

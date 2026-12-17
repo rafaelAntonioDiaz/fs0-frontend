@@ -1,0 +1,48 @@
+id: oil_tank
+category: facility_type
+name: "Tanque de crudo"
+name_en: "Oil Storage Tank"
+model_key: oil_tank
+
+physical:
+  capacity_bbl: 10000
+  diameter_m: 32
+  height_m: 30
+  api_650: true
+
+parts:
+  - id: bund_wall
+    name: "Dique de contención"
+    description: "Muro de concreto que contiene el volumen total del tanque en caso de fuga."
+    material: concrete
+    explode_dir: [0, 0, 0]
+  - id: stored_crude
+    name: "Crudo almacenado"
+    description: "Volumen de crudo; su nivel sube y baja con la producción y el despacho."
+    material: oil_dark
+    explode_dir: [0, 0, 0]
+  - id: heating_coil
+    name: "Serpentín de calentamiento"
+    description: "Coil de vapor cerca del fondo."
+    material: red
+    explode_dir: [0, 0, 0]
+  - id: shell
+    name: "Envoltura (shell)"
+    description: "Anillos soldados de acero según API 650."
+    material: tank
+    explode_dir: [0, 30, 0]
+  - id: fixed_roof
+    name: "Techo fijo"
+    description: "Techo cónico con venteo presión-vacío; se usa para crudos con baja volatilidad."
+    material: tank
+    explode_dir: [0, 52, 0]
+  - id: stair_and_platform
+    name: "Escalera y plataforma"
+    description: "Acceso para medición y muestreo manual."
+    material: steel2
+    explode_dir: [22, 0, 0]
+  - id: radar_level_gauge
+    name: "Radar de nivel"
+    description: "Reporta el nivel a la sala de control cada pocos segundos."
+    material: dark
+    explode_dir: [0, 0, 22]

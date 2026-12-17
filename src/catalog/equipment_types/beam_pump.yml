@@ -1,0 +1,91 @@
+id: beam_pump
+category: equipment_type
+name: "Bombeo mecánico"
+name_en: "Beam Pump"
+model_key: beam_pump
+lift_type: beam_pump
+
+physical:
+  typical_depth_m: [1500, 3000]
+  typical_rate_bopd: [200, 1200]
+  typical_power_hp: [40, 200]
+  strokes_per_min: [6, 10]
+
+kpis:
+  - { id: oil_bopd,     unit: bbl/d, label: "Aceite" }
+  - { id: wc_pct,       unit: "%",    label: "Water cut" }
+  - { id: strokes_spm,  unit: spm,    label: "Golpes/min" }
+  - { id: whp_psi,      unit: psi,    label: "Presión de cabeza" }
+
+ai_rules:
+  - { when: "wc > 0.85", state: warning, text: "Water cut {wc}%: considerar optimización de la unidad." }
+  - { when: "default",   state: ok,      text: "Bombeo mecánico operando dentro de su envolvente normal." }
+
+parts:
+  - id: skid_and_foundation
+    name: "Patín y base"
+    description: "Estructura de acero que ancla la unidad al suelo y absorbe las cargas dinámicas."
+    material: steel2
+    explode_dir: [0, 0, 0]
+
+  - id: samson_post
+    name: "Poste Sampson"
+    description: "Torre en A que soporta el balancín en su punto de apoyo central."
+    material: yellow
+    explode_dir: [0, 0, -14]
+
+  - id: walking_beam
+    name: "Balancín"
+    description: "Convierte la rotación de la manivela en un vaivén vertical; almacena energía en la bajada y la entrega en la subida."
+    material: yellow
+    explode_dir: [0, 13, 0]
+
+  - id: horsehead
+    name: "Cabeza de caballo"
+    description: "Cabezal curvo que mantiene la varilla pulida alineada sobre el pozo durante todo el recorrido."
+    material: red
+    explode_dir: [12, 15, 0]
+
+  - id: crank_and_counterweights
+    name: "Manivela y contrapesos"
+    description: "Pesos que equilibran la columna de varillas y el fluido, reduciendo el torque del motor."
+    material: dark
+    explode_dir: [-4, 0, 18]
+
+  - id: pitman_arms
+    name: "Bielas (pitman arms)"
+    description: "Barras que transmiten el movimiento de la manivela al extremo trasero del balancín."
+    material: dark
+    explode_dir: [0, 8, 14]
+
+  - id: gear_reducer
+    name: "Reductor de engranes"
+    description: "Caja que reduce la velocidad del motor ~30:1 para accionar la manivela a 6–10 golpes por minuto."
+    material: steel2
+    explode_dir: [-4, 14, -14]
+
+  - id: prime_mover
+    name: "Motor primario"
+    description: "Motor eléctrico o de combustión que entrega la potencia a todo el conjunto."
+    material: dark
+    explode_dir: [-18, 4, 0]
+
+  - id: polished_rod_and_stuffing_box
+    name: "Varilla pulida y prensaestopas"
+    description: "Varilla que sella el pozo y transmite el movimiento a la sarta de varillas."
+    material: steel
+    explode_dir: [18, 0, 0]
+
+  - id: downhole_rod_pump
+    name: "Bomba de fondo"
+    description: "Bomba de pistón en el fondo del pozo; cada carrera ascendente levanta una columna de crudo."
+    material: metal_gray
+    explode_dir: [-30, 118, 22]
+    downhole: true
+
+  - id: sucker_rod_string
+    name: "Sarta de varillas"
+    description: "Varillas de acero, ~2.300 m, que conectan el balancín con la bomba de fondo."
+    material: dark
+    explode_dir: [-36, 96, 22]
+    downhole: true

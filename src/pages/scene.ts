@@ -2,9 +2,19 @@ import { requireAuth } from '../auth/auth';
 import { getSelectedAsset } from '../state/asset';
 import { ChartPanel } from '../panel/ChartPanel';
 import { StaleBanner } from '../panel/StaleBanner';
-import { ApiError, api } from '../api/client';
+import { ApiError } from '../api/client';
 
 const LIVE_POLL_INTERVAL_MS = 5000;
+
+interface SceneApi {
+    dispose: () => void;
+    setAnimationSpeed?: (s: number) => void;
+    setAnimationMode?: (m: 'surface' | 'subsurface' | 'both') => void;
+    setColorMode?: (m: 'by-phase' | 'total') => void;
+    setYear?: (y: number) => void;
+    setXray?: (on: boolean) => void;
+    setTheme?: (dark: boolean) => void;
+}
 
 export async function renderScene(root: HTMLElement): Promise<void> {
     requireAuth();
@@ -38,9 +48,9 @@ export async function renderScene(root: HTMLElement): Promise<void> {
             <label>
               Modo
               <select id="anim-mode">
-                  <option value="surface">Superficie</option>
-                  <option value="subsurface">Subsuelo</option>
-                  <option value="both" selected>Ambos</option>
+                <option value="surface">Superficie</option>
+                <option value="subsurface">Subsuelo</option>
+                <option value="both" selected>Ambos</option>
               </select>
             </label>
             <label>
@@ -50,6 +60,16 @@ export async function renderScene(root: HTMLElement): Promise<void> {
                 <option value="total">Tasa total</option>
               </select>
             </label>
+          </div>
+          <div class="fs0-controls">
+            <label class="year-slider">
+              Año <span id="year-label">0.0</span> / 15
+              <input type="range" id="year" min="0" max="15" step="0.1" value="0" />
+            </label>
+            <div class="toggle-row">
+              <button type="button" id="toggle-xray" aria-pressed="true">X-ray</button>
+              <button type="button" id="toggle-theme" aria-pressed="false">Tema oscuro</button>
+            </div>
           </div>
           <div id="chart-panel-host"></div>
         </aside>
@@ -64,58 +84,18 @@ export async function renderScene(root: HTMLElement): Promise<void> {
     const FROM = '2024-01-01T00:00:00Z';
     const TO = '2024-01-31T23:59:59Z';
 
-    // Cargar geometría + tasas de producción reales
-    let rates: Map<string, { oil: number; gas: number; water: number }> | undefined;
-    try {
-        const frames = await api.getFrames(asset.id, FROM, TO);
-        const byWell = new Map<string, { oil: number; gas: number; water: number }>();
-        for (const s of frames.series) {
-            if (!byWell.has(s.wellId)) byWell.set(s.wellId, { oil: 0, gas: 0, water: 0 });
-            const w = byWell.get(s.wellId)!;
-            const avg = s.points.length > 0
-                ? s.points.reduce((a, p) => a + p.value, 0) / s.points.length
-                : 0;
-            if (s.metric === 'oil_bbl') w.oil = avg;
-            if (s.metric === 'gas_mscf') w.gas = avg;
-            if (s.metric === 'water_bbl') w.water = avg;
-        }
-        if (byWell.size > 0) rates = byWell;
-    } catch {
-        // fallback sin rates → brillo uniforme
-    }
-
-    // Escena 3D
-    let scene: {
-        dispose: () => void;
-        setAnimationSpeed: (s: number) => void;
-        setAnimationMode: (m: 'surface' | 'subsurface' | 'both') => void;
-        setColorMode: (m: 'by-phase' | 'total') => void;
-    } | null = null;
-
+    // Crear la escena (desde catálogo — no necesita /frames)
+    let scene: SceneApi | null = null;
     try {
         const { hasWebGL } = await import('../fallback/webgl');
-        const [{ getMockScene }, { fromFrameGeometry }] = await Promise.all([
-            import('../scene/mockData'),
-            import('../scene/sceneData'),
-        ]);
-
-        let data;
-        try {
-            const frames = await api.getFrames(asset.id, FROM, TO);
-            data = frames.geometry && frames.geometry.nodes.length > 0
-                ? fromFrameGeometry(frames.geometry, asset.id)
-                : getMockScene(asset.id);
-        } catch {
-            data = getMockScene(asset.id);
-        }
-
         canvasHost.innerHTML = '';
         if (hasWebGL()) {
             const { Scene3D } = await import('../scene/Scene3D');
-            scene = new Scene3D(canvasHost, data, rates);
+            scene = new Scene3D(canvasHost);
         } else {
+            const { getMockScene } = await import('../scene/mockData');
             const { Map2D } = await import('../fallback/Map2D');
-            scene = new Map2D(canvasHost, data);
+            scene = new Map2D(canvasHost, getMockScene(asset.id));
         }
     } catch (err) {
         canvasHost.innerHTML = `<p class="error">Error al cargar la escena: ${
@@ -123,24 +103,49 @@ export async function renderScene(root: HTMLElement): Promise<void> {
         }</p>`;
     }
 
-    // Controles de animación
+    // Handlers (una sola vez)
+    const yearInput = root.querySelector<HTMLInputElement>('#year')!;
+    const yearLabel = root.querySelector<HTMLSpanElement>('#year-label')!;
+    yearInput.addEventListener('input', () => {
+        const y = parseFloat(yearInput.value);
+        yearLabel.textContent = y.toFixed(1);
+        scene?.setYear?.(y);
+    });
+
+    const xrayBtn = root.querySelector<HTMLButtonElement>('#toggle-xray')!;
+    let xrayOn = true;
+    xrayBtn.setAttribute('aria-pressed', 'true');
+    xrayBtn.addEventListener('click', () => {
+        xrayOn = !xrayOn;
+        xrayBtn.setAttribute('aria-pressed', String(xrayOn));
+        scene?.setXray?.(xrayOn);
+    });
+
+    const themeBtn = root.querySelector<HTMLButtonElement>('#toggle-theme')!;
+    let darkTheme = false;
+    themeBtn.addEventListener('click', () => {
+        darkTheme = !darkTheme;
+        themeBtn.setAttribute('aria-pressed', String(darkTheme));
+        scene?.setTheme?.(darkTheme);
+    });
+
     const speedInput = root.querySelector<HTMLInputElement>('#speed')!;
     const speedVal = root.querySelector<HTMLSpanElement>('#speed-val')!;
     speedInput.addEventListener('input', () => {
         const s = parseFloat(speedInput.value);
         speedVal.textContent = `${s.toFixed(1)}×`;
-        scene?.setAnimationSpeed(s);
+        scene?.setAnimationSpeed?.(s);
     });
 
     root.querySelector<HTMLSelectElement>('#anim-mode')!.addEventListener('change', (e) => {
-        scene?.setAnimationMode((e.target as HTMLSelectElement).value as 'surface' | 'subsurface' | 'both');
+        scene?.setAnimationMode?.((e.target as HTMLSelectElement).value as 'surface' | 'subsurface' | 'both');
     });
 
     root.querySelector<HTMLSelectElement>('#color-mode')!.addEventListener('change', (e) => {
-        scene?.setColorMode((e.target as HTMLSelectElement).value as 'by-phase' | 'total');
+        scene?.setColorMode?.((e.target as HTMLSelectElement).value as 'by-phase' | 'total');
     });
 
-    // Panel
+    // Panel uPlot (series live de TDengine)
     const panel = new ChartPanel(panelHost, {
         assetId: asset.id,
         initialUnits: asset.unitSystemDisplay,

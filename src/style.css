@@ -438,3 +438,44 @@ p { color: var(--muted); }
 .app-header-actions a.btn-secondary {
   text-decoration: none;
 }
+.fs0-controls {
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.fs0-controls label {
+  font-size: 0.8rem;
+  color: var(--muted);
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.fs0-controls input[type="range"] {
+  width: 100%;
+}
+
+.fs0-controls .toggle-row {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.fs0-controls button {
+  background: transparent;
+  color: var(--fg);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 0.35rem 0.7rem;
+  font-size: 0.75rem;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.fs0-controls button[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}

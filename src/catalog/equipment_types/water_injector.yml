@@ -1,0 +1,47 @@
+id: water_injector
+category: equipment_type
+name: "Inyector de agua"
+name_en: "Water Injector"
+model_key: water_injector
+lift_type: water_injector
+
+physical:
+  typical_depth_m: [1800, 3200]
+  typical_rate_bwpd: [500, 4000]
+  typical_pressure_psi: [2000, 4000]
+
+kpis:
+  - { id: injection_bwpd, unit: bbl/d, label: "Inyección" }
+  - { id: whp_psi,        unit: psi,   label: "Presión de cabeza" }
+  - { id: voidage_ratio,  unit: "-",   label: "Voidage" }
+
+ai_rules:
+  - { when: "whp_psi > 3500", state: warning,
+      text: "Presión de inyección {whp_psi} psi: verificar permeabilidad del intervalo." }
+  - { when: "default", state: ok,
+      text: "Inyector operando en la tasa programada." }
+
+parts:
+  - id: injection_wellhead
+    name: "Cabezal de inyección"
+    description: "Cabezal de revestimiento, válvula maestra y árbol, diseñados para inyección continua a alta presión."
+    material: steel
+    explode_dir: [0, 14, 0]
+
+  - id: pump_skid
+    name: "Skid de bombeo"
+    description: "Skid de acero con bandeja de goteo y pernos de anclaje."
+    material: steel2
+    explode_dir: [-10, 0, 10]
+
+  - id: injection_pump
+    name: "Bomba de inyección"
+    description: "Bomba multietapa que empuja el agua producida de vuelta a ~3.000 psi."
+    material: blue_pump
+    explode_dir: [-14, 14, 0]
+
+  - id: flow_meter
+    name: "Medidor de flujo y choque"
+    description: "Mide y fija la tasa de inyección que pide el optimizador."
+    material: steel
+    explode_dir: [0, 8, 14]

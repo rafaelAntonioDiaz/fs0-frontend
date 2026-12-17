@@ -1,0 +1,58 @@
+id: separator
+category: facility_type
+name: "Separador trifásico"
+name_en: "Three-Phase Separator"
+model_key: separator
+
+physical:
+  vessel_pressure_rating_psi: 285
+  operating_pressure_psi: 150
+  diameter_in: 72
+  length_ft: 15
+
+parts:
+  - id: saddles
+    name: "Sillas de apoyo"
+    description: "Soportes anclados al concreto."
+    material: steel2
+    explode_dir: [0, 0, 0]
+  - id: pressure_shell
+    name: "Envoltura a presión"
+    description: "Recipiente horizontal diseñado para 285 psi; se levanta para mostrar los internos."
+    material: tank
+    explode_dir: [0, 34, 0]
+  - id: inlet_diverter
+    name: "Deflector de entrada"
+    description: "Aplana el flujo entrante para que el gas se desprenda del líquido."
+    material: red
+    explode_dir: [0, 0, 0]
+  - id: weir_plate
+    name: "Vertedero (weir)"
+    description: "El crudo rebosa hacia el compartimiento de crudo; el agua queda retenida."
+    material: steel2
+    explode_dir: [0, 0, 0]
+  - id: water_layer
+    name: "Capa de agua"
+    description: "El agua libre se asienta en el fondo y sale por su propia boquilla."
+    material: water
+    explode_dir: [0, 0, 0]
+  - id: oil_layer
+    name: "Capa de crudo"
+    description: "El crudo flota sobre el agua y rebosa el vertedero."
+    material: oil
+    explode_dir: [0, 0, 0]
+  - id: mist_extractor
+    name: "Extractor de niebla"
+    description: "Malla que atrapa gotas de crudo antes de que el gas salga por el tope."
+    material: steel2
+    explode_dir: [0, 8, 0]
+  - id: sight_glass
+    name: "Visor de nivel"
+    description: "Muestra los niveles de líquido al operador en sitio."
+    material: glass
+    explode_dir: [0, 4, 18]
+  - id: relief_valve
+    name: "Válvula de alivio"
+    description: "Abre a la tea si la presión excede el valor de diseño."
+    material: red
+    explode_dir: [0, 44, 0]

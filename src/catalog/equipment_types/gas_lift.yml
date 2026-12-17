@@ -1,0 +1,64 @@
+id: gas_lift
+category: equipment_type
+name: "Gas lift"
+name_en: "Gas Lift"
+model_key: gas_lift
+lift_type: gas_lift
+
+physical:
+  typical_depth_m: [1800, 3500]
+  typical_rate_bopd: [800, 3000]
+  injection_pressure_psi: [1000, 1500]
+  gas_injection_mscfd: [1500, 5000]
+
+kpis:
+  - { id: oil_bopd,              unit: bbl/d, label: "Aceite" }
+  - { id: wc_pct,                unit: "%",    label: "Water cut" }
+  - { id: gas_injection_mscfd,   unit: mscf/d, label: "Gas inyectado" }
+  - { id: casing_pressure_psi,   unit: psi,    label: "Presión de anular" }
+
+ai_rules:
+  - { when: "casing_pressure_psi < 800", state: warning,
+      text: "Presión de anular {casing_pressure_psi} psi: verificar válvula de gas lift." }
+  - { when: "default", state: ok,
+      text: "Gas lift operando con la tasa de inyección programada." }
+
+parts:
+  - id: injection_tree
+    name: "Árbol de inyección"
+    description: "Válvulas que permiten inyectar gas al anular del pozo a alta presión."
+    material: steel
+    explode_dir: [0, 12, 0]
+
+  - id: hp_gas_line
+    name: "Línea de gas de alta presión"
+    description: "Suministra el gas de levantamiento desde el compresor o el gasoducto."
+    material: pipe
+    explode_dir: [-14, 4, 0]
+
+  - id: flow_regulator
+    name: "Regulador de flujo (choque)"
+    description: "Válvula que fija el caudal de gas inyectado a cada pozo."
+    material: red
+    explode_dir: [-6, 6, 0]
+
+  - id: gas_lift_valve
+    name: "Válvula de gas lift"
+    description: "Válvula en el mandril que abre a una presión dada y descarga el gas al interior de la tubería."
+    material: metal_gray
+    explode_dir: [16, -40, 0]
+    downhole: true
+
+  - id: mandrel
+    name: "Mandril"
+    description: "Soporte en la tubería de producción donde se instala cada válvula."
+    material: steel2
+    explode_dir: [10, -42, 0]
+    downhole: true
+
+  - id: packer
+    name: "Empacador"
+    description: "Aísla el anular por debajo del punto de inyección."
+    material: dark
+    explode_dir: [0, -60, 0]
+    downhole: true

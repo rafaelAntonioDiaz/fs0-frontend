@@ -1,10 +1,11 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import { SurfaceLayer } from './SurfaceLayer';
 import { ProductionAnimation } from './ProductionAnimation';
-import type { SceneData } from './types';
-import type { AnimationMode, ColorMode } from './ProductionAnimation';
 import { WellboreLayer } from './WellboreLayer';
+import { EarthBlock } from './EarthBlock';
+import { FieldBuilder } from './FieldBuilder';
+import { catalogToSceneData } from './catalogSceneData';
+import type { AnimationMode, ColorMode } from './ProductionAnimation';
 
 export class Scene3D {
     private host: HTMLElement;
@@ -16,35 +17,65 @@ export class Scene3D {
     private resizeHandler: () => void;
     private lastFrameTime = 0;
     private production: ProductionAnimation | null = null;
+    private earth: EarthBlock | null = null;
 
-    constructor(host: HTMLElement, data: SceneData,
-                rates?: Map<string, { oil: number; gas: number; water: number }>) {
+    constructor(host: HTMLElement) {
         this.host = host;
+
         this.renderer = new THREE.WebGLRenderer({ antialias: true });
-        this.renderer.setPixelRatio(window.devicePixelRatio);
-        this.renderer.setClearColor(0x0f1419);
+        this.renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+        this.renderer.setClearColor(0xf0f0f0);
+        this.renderer.shadowMap.enabled = true;
+        this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
         host.appendChild(this.renderer.domElement);
 
         this.scene = new THREE.Scene();
-        this.scene.fog = new THREE.Fog(0x0f1419, 200, 600);
+        this.scene.background = new THREE.Color(0xf0f0f0);
 
-        this.camera = new THREE.PerspectiveCamera(60, 1, 0.1, 2000);
-        this.camera.position.set(80, 80, 80);
+        this.camera = new THREE.PerspectiveCamera(28, 1.6, 5, 5000);
+        this.camera.position.set(420, 340, 460);
 
         this.controls = new OrbitControls(this.camera, this.renderer.domElement);
         this.controls.enableDamping = true;
         this.controls.dampingFactor = 0.08;
-        this.controls.target.set(25, 5, 12);
+        this.controls.target.set(-10, -50, 0);
+        this.controls.maxPolarAngle = Math.PI * 0.49;
+        this.controls.minDistance = 120;
+        this.controls.maxDistance = 1500;
         this.controls.update();
 
-        this.scene.add(new THREE.AmbientLight(0xffffff, 0.6));
-        const dir = new THREE.DirectionalLight(0xffffff, 1.2);
-        dir.position.set(100, 150, 80);
-        this.scene.add(dir);
+        // Luces
+        const hemi = new THREE.HemisphereLight(0xffffff, 0xbfb9ad, 0.75);
+        this.scene.add(hemi);
+        const sun = new THREE.DirectionalLight(0xffffff, 0.85);
+        sun.position.set(-260, 420, 220);
+        sun.castShadow = true;
+        sun.shadow.mapSize.set(2048, 2048);
+        sun.shadow.camera.left   = -320;
+        sun.shadow.camera.right  =  320;
+        sun.shadow.camera.top    =  260;
+        sun.shadow.camera.bottom = -260;
+        sun.shadow.camera.near   =   50;
+        sun.shadow.camera.far    = 1200;
+        sun.shadow.bias = -0.0006;
+        this.scene.add(sun);
+        const fill = new THREE.DirectionalLight(0xffffff, 0.25);
+        fill.position.set(300, 120, -200);
+        this.scene.add(fill);
 
-        this.scene.add(new SurfaceLayer(data));
-        this.scene.add(new WellboreLayer(data));
-        this.production = new ProductionAnimation(data, rates);
+        // Bloque de tierra + yacimiento con shader
+        this.earth = new EarthBlock();
+        this.scene.add(this.earth);
+
+        // Superficie: pozos del catálogo (beam pump, ESP, gas lift, inyector) + facilidades + pipelines
+        this.scene.add(new FieldBuilder());
+
+        // Wellbores en el subsuelo
+        this.scene.add(new WellboreLayer());
+
+        // Animación de producción (partículas) desde el layout del catálogo
+        const sceneData = catalogToSceneData();
+        this.production = new ProductionAnimation(sceneData, undefined);
         this.scene.add(this.production);
 
         this.resizeHandler = () => this.resize();
@@ -55,17 +86,20 @@ export class Scene3D {
         this.animate();
     }
 
-    setAnimationSpeed(speed: number): void {
-        this.production?.setSpeed(speed);
+    // -------------------- API pública --------------------
+
+    setAnimationSpeed(speed: number): void { this.production?.setSpeed(speed); }
+    setAnimationMode(mode: AnimationMode): void { this.production?.setMode(mode); }
+    setColorMode(mode: ColorMode): void { this.production?.setColorMode(mode); }
+    setYear(year: number): void { this.earth?.setYear(year); }
+    setXray(on: boolean): void { this.earth?.setXray(on); }
+
+    setTheme(dark: boolean): void {
+        this.earth?.setTheme(dark);
+        this.scene.background = new THREE.Color(dark ? 0x0d1b2a : 0xf0f0f0);
     }
 
-    setAnimationMode(mode: AnimationMode): void {
-        this.production?.setMode(mode);
-    }
-
-    setColorMode(mode: ColorMode): void {
-        this.production?.setColorMode(mode);
-    }
+    // -------------------- interno --------------------
 
     private resize(): void {
         const { clientWidth: w, clientHeight: h } = this.host;
@@ -82,6 +116,7 @@ export class Scene3D {
         this.lastFrameTime = now;
 
         this.production?.update(dt);
+        this.earth?.update(dt);
         this.controls.update();
         this.renderer.render(this.scene, this.camera);
     };
@@ -94,9 +129,9 @@ export class Scene3D {
         this.scene.traverse((obj) => {
             if (obj instanceof THREE.Mesh || obj instanceof THREE.Line) {
                 obj.geometry.dispose();
-                const mat = obj.material;
-                if (Array.isArray(mat)) mat.forEach((m) => m.dispose());
-                else mat.dispose();
+                const m = obj.material;
+                if (Array.isArray(m)) m.forEach((mm) => mm.dispose());
+                else m.dispose();
             }
         });
         this.renderer.dispose();
