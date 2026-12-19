@@ -26,6 +26,10 @@ interface SceneApi {
     setTheme?: (dark: boolean) => void;
     setWellStates?: (states: Map<string, WellBeaconState>) => void;
     setFlowRate?: (factor: number) => void;
+    setCameraPreset?: (key: CameraPresetKey) => void;
+    setFlareIntensity?: (factor: number) => void;
+    selectAssetByKey?: (key: string) => void;
+    isFlying?: () => boolean;
 }
 
 export async function renderScene(root: HTMLElement): Promise<void> {
@@ -192,6 +196,8 @@ export async function renderScene(root: HTMLElement): Promise<void> {
             err instanceof Error ? err.message : String(err)
         }</p>`;
     }
+    // Hook e2e: exponer la escena para tests (raycast determinista)
+    (window as unknown as { __fs0_scene?: SceneApi | null }).__fs0_scene = scene;
 
     // 3. Sincronizar la escena recién creada con el estado actual (year=0)
     refreshIndicators();
@@ -275,12 +281,6 @@ export async function renderScene(root: HTMLElement): Promise<void> {
         document.documentElement.setAttribute('data-theme', darkTheme ? 'dark' : 'light');
         scene?.setTheme?.(darkTheme);
     });
-
-    // Al salir de la escena, volver al tema por defecto
-    window.addEventListener('beforeunload', () => {
-        document.documentElement.removeAttribute('data-theme');
-    }, { once: true });
-
     // Modo / color
     root.querySelector<HTMLSelectElement>('#anim-mode')!.addEventListener('change', (e) => {
         scene?.setAnimationMode?.((e.target as HTMLSelectElement).value as 'surface' | 'subsurface' | 'both');
@@ -323,24 +323,12 @@ export async function renderScene(root: HTMLElement): Promise<void> {
     window.addEventListener('beforeunload', () => {
         if (pollTimer !== null) clearInterval(pollTimer);
         if (playRaf !== null) cancelAnimationFrame(playRaf);
+        delete (window as unknown as { __fs0_scene?: SceneApi | null }).__fs0_scene;
+        document.documentElement.removeAttribute('data-theme');
         panel.dispose();
         banner.dispose();
         hud.dispose();
         chartSvg.dispose();
         scene?.dispose();
     }, { once: true });
-}
-
-interface SceneApi {
-    dispose: () => void;
-    setAnimationSpeed?: (s: number) => void;
-    setAnimationMode?: (m: 'surface' | 'subsurface' | 'both') => void;
-    setColorMode?: (m: 'by-phase' | 'total') => void;
-    setYear?: (y: number) => void;
-    setXray?: (on: boolean) => void;
-    setTheme?: (dark: boolean) => void;
-    setWellStates?: (states: Map<string, WellBeaconState>) => void;
-    setFlowRate?: (factor: number) => void;
-    setCameraPreset?: (key: CameraPresetKey) => void;
-    setFlareIntensity?: (factor: number) => void;
 }

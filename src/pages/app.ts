@@ -53,7 +53,7 @@ export async function renderApp(root: HTMLElement): Promise<void> {
               <dt>CRS</dt><dd>${a.crs}</dd>
               <dt>Unidades</dt><dd>${a.unitSystemDisplay}</dd>
             </dl>
-            <button class="btn-primary" data-select="${a.id}">Abrir escena</button>
+            <button class="btn-primary" data-select="${a.id}">Presentar el activo</button>
           </li>
         `,
             )

@@ -6,11 +6,14 @@ import { EarthBlock } from './EarthBlock';
 import { FieldBuilder, type WellBeaconState } from './FieldBuilder';
 import { catalogToSceneData } from './catalogSceneData';
 import type { AnimationMode, ColorMode } from './ProductionAnimation';
-import { findAsset, findPartGroup, type RegisteredAsset } from './assetRegistry';
+import { findAsset, findPartGroup, getAllAssets, type RegisteredAsset } from './assetRegistry';
 import { ExplodeController } from './ExplodeController';
 import { PartLabels } from './PartLabels';
 import { AssetPanel } from './AssetPanel';
 import { CAMERA_PRESETS, type CameraPresetKey } from './CameraPresets';
+
+const FLY_DURATION_DEFAULT = 1.6;
+const FLY_DURATION_PRESET = 2.0;
 
 export class Scene3D {
     private host: HTMLElement;
@@ -39,6 +42,7 @@ export class Scene3D {
         toPos: THREE.Vector3;
         toTarget: THREE.Vector3;
         duration: number;
+        arc: number;   // altura del arco a mitad de vuelo (0 = línea recta)
     } | null = null;
     private onSelectionChange?: (asset: RegisteredAsset | null) => void;
 
@@ -199,6 +203,50 @@ export class Scene3D {
         this.selected = asset;
         this.panel.show(asset, this.explode.isExploded(asset));
         this.onSelectionChange?.(asset);
+
+        // FlyTo gentil al asset seleccionado — centra sin ser abrupto
+        this.flyToAsset(asset);
+    }
+
+    /** Centra la cámara en un asset con transición suave (sin deseleccionar). */
+    private flyToAsset(asset: RegisteredAsset): void {
+        const bbox = new THREE.Box3().setFromObject(asset.root);
+        if (bbox.isEmpty()) return;
+        const center = bbox.getCenter(new THREE.Vector3());
+        const size = bbox.getSize(new THREE.Vector3());
+
+        // Cap de altura: torres (control room 90m, flare 110m) inflan el centro
+        // del bbox a mitad de torre. El edificio está en la base. Mirar a 30m
+        // sobre la base mantiene el edificio en el encuadre.
+        const MAX_VISUAL_HEIGHT = 30;
+        if (center.y - bbox.min.y > MAX_VISUAL_HEIGHT) {
+            center.y = bbox.min.y + MAX_VISUAL_HEIGHT;
+        }
+
+        const dist = Math.max(140, size.length() * 2.2);
+
+        // Resetear deltas pendientes del OrbitControls (micro-movimientos del click)
+        // Sin esto, controls.update() con damping puede mover la cámara en el primer frame del flyTo.
+        this.controls.enableDamping = false;
+        this.controls.update();                 // vacía sphericalDelta residual
+        this.controls.enableDamping = true;
+
+        const dir = this.camera.position.clone().sub(this.controls.target);
+        if (dir.lengthSq() < 0.01) dir.set(0.6, 0.5, 0.65);
+        dir.normalize();
+
+        const toPos = center.clone().add(dir.multiplyScalar(dist));
+        const travelDist = this.camera.position.distanceTo(toPos);
+
+        this.flyTo = {
+            t: 0,
+            fromPos: this.camera.position.clone(),
+            fromTarget: this.controls.target.clone(),
+            toPos,
+            toTarget: center,
+            duration: FLY_DURATION_DEFAULT,
+            arc: Math.min(90, travelDist * 0.10),
+        };
     }
 
     private deselect(): void {
@@ -229,6 +277,11 @@ export class Scene3D {
         this.earth?.setTheme(dark);
         this.scene.background = new THREE.Color(dark ? 0x0d1b2a : 0xf0f0f0);
     }
+    /** Testing/e2e hook: selecciona un asset por su key del catálogo */
+    selectAssetByKey(key: string): void {
+        const asset = getAllAssets().get(key);
+        if (asset) this.select(asset);
+    }
     setCameraPreset(key: CameraPresetKey): void {
         // Deseleccionar (oculta el panel del asset)
         if (this.selected) {
@@ -244,6 +297,10 @@ export class Scene3D {
         const target = new THREE.Vector3(...preset.target);
         const dir = new THREE.Vector3(...preset.direction).normalize();
         const toPos = target.clone().add(dir.multiplyScalar(preset.distance));
+        this.controls.enableDamping = false;
+        this.controls.update();
+        this.controls.enableDamping = true;
+        const dist = this.camera.position.distanceTo(toPos);
 
         this.flyTo = {
             t: 0,
@@ -251,7 +308,8 @@ export class Scene3D {
             fromTarget: this.controls.target.clone(),
             toPos,
             toTarget: target,
-            duration: 1.2,
+            duration: FLY_DURATION_PRESET,
+            arc: Math.min(140, dist * 0.14),    // arco proporcional a la distancia
         };
     }
 
@@ -281,11 +339,26 @@ export class Scene3D {
         if (this.flyTo) {
             this.flyTo.t += dt / this.flyTo.duration;
             const t = Math.min(1, this.flyTo.t);
-            const e = 1 - Math.pow(1 - t, 3);
+            const e = t < 0.5
+                ? 4 * t * t * t
+                : 1 - Math.pow(-2 * t + 2, 3) / 2;
+
             this.camera.position.lerpVectors(this.flyTo.fromPos, this.flyTo.toPos, e);
             this.controls.target.lerpVectors(this.flyTo.fromTarget, this.flyTo.toTarget, e);
-            if (t >= 1) this.flyTo = null;
+            const arc = this.flyTo.arc * Math.sin(t * Math.PI);
+            this.camera.position.y += arc;
+            this.camera.lookAt(this.controls.target);
+            if (t >= 1) {
+                this.camera.position.copy(this.flyTo.toPos);
+                this.controls.target.copy(this.flyTo.toTarget);
+                this.flyTo = null;
+            }
+        } else {
+            this.controls.update();
         }
+
+        this.renderer.render(this.scene, this.camera);
+
         // Labels: solo la parte hovered (prioridad) o pinned, cuando exploded
         const rect = this.host.getBoundingClientRect();
         const showAsset = this.selected && this.explode.isExploded(this.selected) ? this.selected : null;
@@ -303,9 +376,6 @@ export class Scene3D {
             showAsset ? this.explode.explodeX(showAsset) : 0,
             activePartId,
         );
-
-        this.controls.update();
-        this.renderer.render(this.scene, this.camera);
     };
 
     dispose(): void {
@@ -328,5 +398,9 @@ export class Scene3D {
         });
         this.renderer.dispose();
         this.host.removeChild(this.renderer.domElement);
+    }
+    /** Testing/e2e hook: true si hay una animación de cámara en curso */
+    isFlying(): boolean {
+        return this.flyTo !== null;
     }
 }
