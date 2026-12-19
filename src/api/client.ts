@@ -127,8 +127,8 @@ export const api = {
             {
                 id: '00000000-0000-0000-0000-000000000002',
                 name: 'ACTIVO-PILOTO-01',
-                type: 'offshore',
-                location: 'Costa afuera — Caribe colombiano',
+                type: 'Onshore',
+                location: 'Macondo — Colombia',
                 crs: 'EPSG:9377',
                 unitSystemDisplay: 'field',
             },

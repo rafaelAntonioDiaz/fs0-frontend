@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import type { SceneData } from './types';
-import { wellboreCurve, RESERVOIR_DEPTH_3D } from './wellboreCurves';
+import { wellboreCurve, RESERVOIR_DEPTH_3D, BEAM_PUMP_ROD_OFFSET } from './wellboreCurves';
 export type AnimationMode = 'surface' | 'subsurface' | 'both';
 export type ColorMode = 'by-phase' | 'total';
 
@@ -76,7 +76,9 @@ export class ProductionAnimation extends THREE.Group {
         for (const n of data.nodes) {
             if (n.kind !== 'well') continue;
 
-            const curve = wellboreCurve(n.x, n.y, RESERVOIR_DEPTH_3D, drainX, drainY);
+            const offsetX = n.liftType === 'beam_pump' ? BEAM_PUMP_ROD_OFFSET : 0;
+            const curve = wellboreCurve(n.x + offsetX, n.y, RESERVOIR_DEPTH_3D, drainX, drainY);
+
             const bottom = curve.getPoint(1);
             const top    = curve.getPoint(0);
 
@@ -140,13 +142,26 @@ export class ProductionAnimation extends THREE.Group {
                 const t = pipe.tOffsets[i];
 
                 if (pipe.curve) {
-                    // Inyector: flujo superficie → fondo (t=0 → t=1)
-                    // Productor: flujo fondo → superficie (t=1 → t=0)
                     const curveT = pipe.isInjector ? t : (1 - t);
                     const p = pipe.curve.getPoint(curveT);
-                    this.positions[idx * 3 + 0] = p.x;
-                    this.positions[idx * 3 + 1] = p.y;
-                    this.positions[idx * 3 + 2] = p.z;
+                    const tangent = pipe.curve.getTangent(curveT).normalize();
+
+                    // Base perpendicular al tangent
+                    const up = new THREE.Vector3(0, 1, 0);
+                    let perp = new THREE.Vector3().crossVectors(tangent, up);
+                    if (perp.lengthSq() < 0.01) perp.set(1, 0, 0);
+                    perp.normalize();
+                    const perp2 = new THREE.Vector3().crossVectors(tangent, perp).normalize();
+
+                    // Distribución helicoidal alrededor del tubo (radio 1.8 > radio tubo 1.2)
+                    const angle = i * 2.4;
+                    const R = 1.8;
+                    const offset = perp.clone().multiplyScalar(Math.cos(angle) * R)
+                        .add(perp2.clone().multiplyScalar(Math.sin(angle) * R));
+
+                    this.positions[idx * 3 + 0] = p.x + offset.x;
+                    this.positions[idx * 3 + 1] = p.y + offset.y;
+                    this.positions[idx * 3 + 2] = p.z + offset.z;
                 } else {
                     // Fallback lineal (no debería usarse)
                     this.positions[idx * 3 + 0] = pipe.start.x + (pipe.end.x - pipe.start.x) * t;

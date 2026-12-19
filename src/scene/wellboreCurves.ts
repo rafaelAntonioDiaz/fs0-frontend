@@ -3,6 +3,7 @@ import { FIELD, FACILITIES } from './fieldLayout';
 import type { WellConfig } from '../catalog/types';
 
 export const RESERVOIR_DEPTH_3D = Math.abs(FIELD.RESERVOIR_MID_Y); // 112
+export const BEAM_PUMP_ROD_OFFSET = 26;
 
 export function wellboreCurve(
     x: number, y: number, depth: number,
@@ -19,8 +20,9 @@ export function wellboreCurve(
 }
 
 export function wellboreCurveForWell(well: WellConfig): THREE.CatmullRomCurve3 {
+    const offsetX = well.lift_type === 'beam_pump' ? BEAM_PUMP_ROD_OFFSET : 0;
     return wellboreCurve(
-        well.position_rel.x, well.position_rel.y,
+        well.position_rel.x + offsetX, well.position_rel.y,
         RESERVOIR_DEPTH_3D,
         FACILITIES.manifold.x, FACILITIES.manifold.y,
     );

@@ -11,7 +11,14 @@ export function renderLogin(root: HTMLElement): void {
     root.innerHTML = `
     <main class="login-page">
       <form class="login-form" id="login-form" novalidate>
-        <h1>FS-0 — Acceso</h1>
+        <div class="login-brand">
+          <img src="/logo-gpl.png" alt="Geo Petro Litix" class="brand-logo brand-logo-lg" />
+          <div class="login-brand-text">
+            <div class="login-brand-name">GEO PETRO LITIX AI</div>
+            <div class="login-brand-sub">DOF VII · Digital Oil Field</div>
+          </div>
+        </div>
+        <h1>Acceso</h1>
         <label>
           Email
           <input type="email" name="email" value="admin@fs0.local" required autocomplete="username" />

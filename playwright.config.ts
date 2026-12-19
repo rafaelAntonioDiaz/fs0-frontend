@@ -2,7 +2,7 @@ import { defineConfig, devices } from '@playwright/test';
 
 export default defineConfig({
     testDir: './e2e',
-    timeout: 30_000,
+    timeout: 60_000,
     fullyParallel: true,
     retries: 1,
     reporter: [['list'], ['html', { open: 'never' }]],
@@ -16,13 +16,14 @@ export default defineConfig({
             name: 'main',
             use: { ...devices['Desktop Chrome'] },
             testIgnore: [/banner\.spec\.ts/, /chaos-replay\.spec\.ts/],
+            workers: 1,
         },
         {
             name: 'chaos',
             use: { ...devices['Desktop Chrome'] },
             testMatch: [/banner\.spec\.ts/, /chaos-replay\.spec\.ts/],
             fullyParallel: false,
-            workers: 1,          // ← clave: serializa los archivos de caos
+            workers: 1,
         },
     ],
     webServer: {

@@ -7,10 +7,13 @@ export async function renderApp(root: HTMLElement): Promise<void> {
 
     root.innerHTML = `
     <main class="app-page">
-            <header class="app-header">
-        <div>
-          <h1>FS-0 — Activos</h1>
-          <p class="muted">Sesión: ${auth.email}</p>
+      <header class="app-header">
+        <div class="app-header-brand">
+          <img src="/logo-gpl.png" alt="Geo Petro Litix" class="brand-logo" />
+          <div>
+            <h1>Activos</h1>
+            <p class="muted">Sesión: ${auth.email}</p>
+          </div>
         </div>
         <div class="app-header-actions">
           <a href="/about" class="btn-secondary">Acerca de</a>

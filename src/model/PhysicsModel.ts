@@ -132,6 +132,25 @@ export class PhysicsModel {
         this.optAt = wasAt;
         return f;
     }
+    /**
+     * Clasifica el estado del pozo para feedback visual (beacon).
+     * - ok: producción normal
+     * - warning: anomalía creciente o water cut alto
+     * - failed: bomba caída (sin optimizar)
+     * - fixed: anomalía optimizada (el ESP fue rescatado)
+     */
+    classifyWell(well: WellConfig, t: number): 'ok' | 'warning' | 'failed' | 'fixed' {
+        const s = this.wellState(well, t);
+        if (s.down) return 'failed';
+
+        if (well.anomaly) {
+            if (this.optimised && t >= this.optAt && s.vib < 0.25) return 'fixed';
+            if (s.vib > 0.16) return 'warning';
+        }
+
+        if (s.wc > 0.70) return 'warning';
+        return 'ok';
+    }
 }
 
 /** Utilidad: construcción desde el catálogo (todos los pozos productores, sin inyector) */

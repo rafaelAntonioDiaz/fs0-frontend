@@ -47,3 +47,21 @@ FULL LICENSE TEXTS
 
 Apache License 2.0:    https://www.apache.org/licenses/LICENSE-2.0
 MIT License:           https://opensource.org/licenses/MIT
+
+====================================================================
+FS-0.1 — MVP Visual Comercial (adiciones)
+====================================================================
+
+FS-0.1 añade la capa visual comercializable sobre FS-0. Las técnicas
+visuales y de narrativa se inspiran en digital-oil-field (MIT), con
+atribución completa en el archivo LICENSE del proyecto y en la página
+"Acerca de" de la aplicación.
+
+Atribución MIT — digital-oil-field:
+    digital-oil-field
+    Copyright (c) Matin Shahin
+    Licensed under the MIT License
+    https://github.com/MatinShahin/digital-oil-field
+
+Componentes adicionales de FS-0.1:
+  yaml (eemeli/yaml)             ISC License           https://github.com/eemeli/yaml

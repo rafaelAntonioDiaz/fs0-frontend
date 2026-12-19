@@ -61,7 +61,7 @@ export class EarthBlock extends THREE.Group {
 
         for (const [x0, x1, z0, z1] of parts) {
             const geo = new THREE.BoxGeometry(x1 - x0, h, z1 - z0);
-            const m = meshWithEdges(geo, mat, { cast: false, recv: true, edge: true });
+            const m = meshWithEdges(geo, mat, { cast: false, recv: L.id === 'soil', edge: true });
             m.position.set((x0 + x1) / 2, yc, (z0 + z1) / 2);
             this.add(m);
         }
@@ -69,7 +69,7 @@ export class EarthBlock extends THREE.Group {
         // La capa base es maciza (sin cutaway) para cerrar el bloque por abajo
         if (L.id === 'base') {
             const geo = new THREE.BoxGeometry(EX * 2, h, EZ * 2);
-            const m = meshWithEdges(geo, mat, { cast: false, recv: true, edge: true });
+            const m = meshWithEdges(geo, mat, { cast: false, recv: false, edge: true });
             m.position.set(0, yc, 0);
             this.add(m);
         }
@@ -124,6 +124,7 @@ export class EarthBlock extends THREE.Group {
     /** Cambia entre vista sólida (light/dark) y x-ray (capas translúcidas) */
     setXray(on: boolean): void {
         this.targetXrayOpacity = on ? 0.13 : 1.0;
+        this.reservoirUniforms.uXray.value = on ? 1 : 0;
     }
 
     /** Update por frame (interpola la opacidad del x-ray) */
